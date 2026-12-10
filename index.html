@@ -11,8 +11,11 @@
   .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
   .top { display: flex; justify-content: space-between; align-items: center; height: 68px; }
   .logo { font-size: 22px; font-weight: 700; }
+  .right { display: flex; align-items: center; }
   nav a { color: #fff; text-decoration: none; margin-left: 22px; font-size: 15px; }
   nav a:hover { text-decoration: underline; }
+  .auth-btn { background: #fff; color: #0b3d91; border: 0; padding: 7px 16px; border-radius: 6px; font-weight: 700; cursor: pointer; margin-left: 22px; font-size: 14px; }
+  .user-box { display: none; align-items: center; gap: 10px; margin-left: 22px; font-size: 14px; }
   .hero { background: linear-gradient(135deg, #0b3d91, #2a7de1); color: #fff; padding: 110px 0; text-align: center; }
   .hero h1 { font-size: 42px; margin-bottom: 16px; }
   .hero p { font-size: 18px; opacity: .92; margin-bottom: 30px; }
@@ -33,29 +36,74 @@
   .notice span.date { color: #888; font-size: 13px; }
   .contact { text-align: center; font-size: 16px; line-height: 2; }
   footer { background: #1d2430; color: #aab2c0; text-align: center; padding: 28px 0; font-size: 13px; }
+
+  /* 로그인 모달 */
+  .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.5); z-index: 100; align-items: center; justify-content: center; }
+  .modal.open { display: flex; }
+  .modal-box { background: #fff; width: 360px; max-width: calc(100% - 40px); border-radius: 12px; padding: 32px 28px; position: relative; color: #222; }
+  .modal-box h3 { color: #0b3d91; font-size: 22px; margin-bottom: 18px; text-align: center; }
+  .modal-box label { display: block; font-size: 14px; color: #444; margin-bottom: 12px; }
+  .modal-box input { width: 100%; padding: 10px 12px; border: 1px solid #ccd3df; border-radius: 6px; font-size: 15px; margin-top: 4px; }
+  .modal-box .submit { width: 100%; padding: 12px; background: #0b3d91; color: #fff; border: 0; border-radius: 6px; font-size: 16px; font-weight: 700; cursor: pointer; margin-top: 6px; }
+  .modal-box .submit:disabled { opacity: .6; cursor: wait; }
+  .modal-box .switch { text-align: center; margin-top: 14px; font-size: 14px; color: #666; }
+  .modal-box .switch a { color: #2a7de1; cursor: pointer; font-weight: 700; }
+  .modal-box .close { position: absolute; top: 10px; right: 14px; background: none; border: 0; font-size: 26px; cursor: pointer; color: #888; }
+  .msg { font-size: 14px; margin-top: 12px; text-align: center; min-height: 20px; color: #d33; }
+  .msg.ok { color: #1a7f37; }
+
   @media (max-width: 720px) { nav { display: none; } .hero h1 { font-size: 30px; } }
 </style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
 
 <header>
   <div class="wrap top">
     <div class="logo">영진전문대학교</div>
-    <nav>
-      <a href="#about">학교소개</a>
-      <a href="#departments">학과안내</a>
-      <a href="#admission">입학안내</a>
-      <a href="#notice">공지사항</a>
-      <a href="#contact">찾아오시는 길</a>
-    </nav>
+    <div class="right">
+      <nav>
+        <a href="#about">학교소개</a>
+        <a href="#departments">학과안내</a>
+        <a href="#admission">입학안내</a>
+        <a href="#notice">공지사항</a>
+        <a href="#contact">찾아오시는 길</a>
+      </nav>
+      <button class="auth-btn" id="loginOpenBtn">로그인</button>
+      <div class="user-box" id="userBox">
+        <span id="userName"></span>
+        <button class="auth-btn" id="logoutBtn">로그아웃</button>
+      </div>
+    </div>
   </div>
 </header>
+
+<div class="modal" id="authModal">
+  <div class="modal-box">
+    <button class="close" id="closeModalBtn" aria-label="닫기">&times;</button>
+    <h3 id="authTitle">로그인</h3>
+    <form id="authForm">
+      <label>아이디
+        <input type="text" id="username" required minlength="3" autocomplete="username">
+      </label>
+      <label>비밀번호 (6자 이상)
+        <input type="password" id="password" required minlength="6" autocomplete="current-password">
+      </label>
+      <button type="submit" class="submit" id="authSubmit">로그인</button>
+    </form>
+    <div class="msg" id="authMsg"></div>
+    <div class="switch">
+      <span id="switchText">계정이 없으신가요?</span>
+      <a id="switchBtn">회원가입</a>
+    </div>
+  </div>
+</div>
 
 <div class="hero">
   <div class="wrap">
     <h1>미래를 준비하는 실무 중심 대학</h1>
     <p>영진전문대학교에 오신 것을 환영합니다.</p>
-    <a class="btn" href="#admission">입학 상담 신청</a>
+    <a class="btn" href="#admission" id="consultBtn">입학 상담 신청</a>
     <a class="btn ghost" href="#departments">학과 둘러보기</a>
   </div>
 </div>
@@ -131,6 +179,87 @@
     본 페이지는 샘플 홈페이지이며, 실제 학교 정보와 다를 수 있습니다.
   </div>
 </footer>
+
+<script>
+  // Supabase 연동 설정 (publishable 키는 공개용이라 프론트에 두어도 됩니다)
+  const SUPABASE_URL = "https://wpvgrwcvsagtwpjthrwo.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_nH55vtWYDAiVV3V0EwwaaQ_AeRvUE-P";
+  const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+  const SESSION_KEY = "yj_user";
+  const $ = (id) => document.getElementById(id);
+  let mode = "login"; // "login" | "signup"
+
+  function currentUser() { return localStorage.getItem(SESSION_KEY); }
+
+  function openModal(m) {
+    mode = m;
+    $("authMsg").textContent = "";
+    $("authMsg").className = "msg";
+    $("authTitle").textContent = m === "login" ? "로그인" : "회원가입";
+    $("authSubmit").textContent = m === "login" ? "로그인" : "회원가입";
+    $("switchText").textContent = m === "login" ? "계정이 없으신가요?" : "이미 계정이 있으신가요?";
+    $("switchBtn").textContent = m === "login" ? "회원가입" : "로그인";
+    $("password").autocomplete = m === "login" ? "current-password" : "new-password";
+    $("authModal").classList.add("open");
+  }
+  function closeModal() { $("authModal").classList.remove("open"); }
+
+  function renderUser() {
+    const u = currentUser();
+    $("loginOpenBtn").style.display = u ? "none" : "inline-block";
+    $("userBox").style.display = u ? "flex" : "none";
+    $("userName").textContent = u ? u + " 님" : "";
+  }
+
+  function translateError(m) {
+    if (m.includes("password_too_short")) return "비밀번호는 6자 이상이어야 합니다.";
+    if (m.includes("username_taken")) return "이미 사용 중인 아이디입니다.";
+    return "요청을 처리하지 못했습니다. 잠시 후 다시 시도해 주세요.";
+  }
+
+  $("loginOpenBtn").addEventListener("click", () => openModal("login"));
+  $("closeModalBtn").addEventListener("click", closeModal);
+  $("authModal").addEventListener("click", (e) => { if (e.target.id === "authModal") closeModal(); });
+  $("switchBtn").addEventListener("click", () => openModal(mode === "login" ? "signup" : "login"));
+
+  $("authForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const username = $("username").value.trim();
+    const password = $("password").value;
+    const msg = $("authMsg");
+    $("authSubmit").disabled = true;
+    msg.className = "msg";
+    msg.textContent = "처리 중...";
+
+    if (mode === "login") {
+      const { data, error } = await sb.rpc("login_account", { p_username: username, p_password: password });
+      $("authSubmit").disabled = false;
+      if (error) { msg.textContent = translateError(error.message); return; }
+      if (data === true) {
+        localStorage.setItem(SESSION_KEY, username);
+        closeModal();
+        renderUser();
+      } else {
+        msg.textContent = "아이디 또는 비밀번호가 올바르지 않습니다.";
+      }
+    } else {
+      const { error } = await sb.rpc("signup_account", { p_username: username, p_password: password });
+      $("authSubmit").disabled = false;
+      if (error) { msg.textContent = translateError(error.message); return; }
+      msg.className = "msg ok";
+      msg.textContent = "가입이 완료되었습니다. 로그인해 주세요.";
+    }
+  });
+
+  $("logoutBtn").addEventListener("click", () => { localStorage.removeItem(SESSION_KEY); renderUser(); });
+
+  $("consultBtn").addEventListener("click", (e) => {
+    if (!currentUser()) { e.preventDefault(); openModal("login"); }
+  });
+
+  renderUser();
+</script>
 
 </body>
 </html>
