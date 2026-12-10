@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>영진전문대학교</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Malgun Gothic", "Noto Sans KR", sans-serif; color: #222; line-height: 1.6; }
+  header { background: #0b3d91; color: #fff; position: sticky; top: 0; z-index: 10; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+  .top { display: flex; justify-content: space-between; align-items: center; height: 68px; }
+  .logo { font-size: 22px; font-weight: 700; }
+  nav a { color: #fff; text-decoration: none; margin-left: 22px; font-size: 15px; }
+  nav a:hover { text-decoration: underline; }
+  .hero { background: linear-gradient(135deg, #0b3d91, #2a7de1); color: #fff; padding: 110px 0; text-align: center; }
+  .hero h1 { font-size: 42px; margin-bottom: 16px; }
+  .hero p { font-size: 18px; opacity: .92; margin-bottom: 30px; }
+  .btn { display: inline-block; background: #fff; color: #0b3d91; padding: 12px 28px; border-radius: 6px; text-decoration: none; font-weight: 700; margin: 0 6px; }
+  .btn.ghost { background: transparent; color: #fff; border: 2px solid #fff; }
+  section { padding: 70px 0; }
+  section:nth-of-type(even) { background: #f4f7fb; }
+  h2 { font-size: 30px; text-align: center; margin-bottom: 12px; color: #0b3d91; }
+  .sub { text-align: center; color: #666; margin-bottom: 40px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 22px; }
+  .card { background: #fff; border-radius: 10px; padding: 28px 24px; box-shadow: 0 2px 10px rgba(0,0,0,.06); }
+  .card h3 { color: #0b3d91; margin-bottom: 10px; font-size: 19px; }
+  .card p { color: #555; font-size: 15px; }
+  .stats { display: flex; justify-content: space-around; flex-wrap: wrap; gap: 20px; text-align: center; }
+  .stats div strong { display: block; font-size: 36px; color: #2a7de1; }
+  .notice li { list-style: none; padding: 14px 0; border-bottom: 1px solid #e3e8f0; display: flex; justify-content: space-between; font-size: 15px; }
+  .notice ul { background: #fff; border-radius: 10px; padding: 10px 24px; max-width: 760px; margin: 0 auto; }
+  .notice span.date { color: #888; font-size: 13px; }
+  .contact { text-align: center; font-size: 16px; line-height: 2; }
+  footer { background: #1d2430; color: #aab2c0; text-align: center; padding: 28px 0; font-size: 13px; }
+  @media (max-width: 720px) { nav { display: none; } .hero h1 { font-size: 30px; } }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap top">
+    <div class="logo">영진전문대학교</div>
+    <nav>
+      <a href="#about">학교소개</a>
+      <a href="#departments">학과안내</a>
+      <a href="#admission">입학안내</a>
+      <a href="#notice">공지사항</a>
+      <a href="#contact">찾아오시는 길</a>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="wrap">
+    <h1>미래를 준비하는 실무 중심 대학</h1>
+    <p>영진전문대학교에 오신 것을 환영합니다.</p>
+    <a class="btn" href="#admission">입학 상담 신청</a>
+    <a class="btn ghost" href="#departments">학과 둘러보기</a>
+  </div>
+</div>
+
+<section id="about">
+  <div class="wrap">
+    <h2>학교 소개</h2>
+    <p class="sub">배움이 곧 일이 되는 교육을 지향합니다</p>
+    <div class="grid">
+      <div class="card"><h3>실무 중심 교육</h3><p>현장에서 바로 쓸 수 있는 실습 위주의 커리큘럼으로 취업 역량을 키웁니다.</p></div>
+      <div class="card"><h3>취업 지원</h3><p>진로 상담, 채용 연계, 자격증 지원 프로그램으로 졸업 후 진로를 함께 준비합니다.</p></div>
+      <div class="card"><h3>맞춤형 학습</h3><p>소규모 수업과 멘토링으로 학생 한 명 한 명의 성장을 돕습니다.</p></div>
+    </div>
+    <br>
+    <div class="stats">
+      <div><strong>00</strong>개 학과</div>
+      <div><strong>0,000</strong>명 재학생</div>
+      <div><strong>00%</strong>취업률 (자리표시자)</div>
+    </div>
+  </div>
+</section>
+
+<section id="departments">
+  <div class="wrap">
+    <h2>학과 안내</h2>
+    <p class="sub">학과 정보는 학교 확인 후 수정해 주세요</p>
+    <div class="grid">
+      <div class="card"><h3>컴퓨터·IT 계열</h3><p>소프트웨어, 네트워크, 정보보안 등 IT 실무 인재를 양성합니다.</p></div>
+      <div class="card"><h3>디자인 계열</h3><p>시각디자인, 영상·콘텐츠 제작 등 창의적인 표현 능력을 기릅니다.</p></div>
+      <div class="card"><h3>보건·의료 계열</h3><p>간호, 치위생 등 보건 현장에서 필요한 전문 역량을 익힙니다.</p></div>
+      <div class="card"><h3>경영·사회 계열</h3><p>경영, 회계, 유통 등 사회 진출에 필요한 실무 능력을 키웁니다.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="admission">
+  <div class="wrap">
+    <h2>입학 안내</h2>
+    <p class="sub">모집 일정과 전형은 공식 모집요강을 확인해 주세요</p>
+    <div class="grid">
+      <div class="card"><h3>수시 모집</h3><p>학생부 교과, 학생부 종합, 실기 전형 등 다양한 방식으로 선발합니다.</p></div>
+      <div class="card"><h3>정시 모집</h3><p>수능 성적 반영 전형으로 선발합니다. (세부 내용 입력 예정)</p></div>
+      <div class="card"><h3>장학 제도</h3><p>성적 우수 장학, 저소득층 장학 등 다양한 지원 제도를 운영합니다.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="notice">
+  <div class="wrap">
+    <h2>공지사항</h2>
+    <p class="sub">최신 소식을 확인하세요</p>
+    <ul class="notice">
+      <li><span>2026학년도 신입생 모집 안내</span><span class="date">2026.12.01</span></li>
+      <li><span>겨울방학 학사 일정 안내</span><span class="date">2026.11.20</span></li>
+      <li><span>캠퍼스 시설 이용 안내</span><span class="date">2026.11.05</span></li>
+    </ul>
+  </div>
+</section>
+
+<section id="contact">
+  <div class="wrap contact">
+    <h2>찾아오시는 길</h2>
+    <p class="sub">&nbsp;</p>
+    <p>주소: 대구광역시 ○○구 ○○로 00 (자리표시자)</p>
+    <p>대표전화: 053-000-0000 (자리표시자)</p>
+    <p>입학처 이메일: admission@example.ac.kr (자리표시자)</p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    © 영진전문대학교. All rights reserved.<br>
+    본 페이지는 샘플 홈페이지이며, 실제 학교 정보와 다를 수 있습니다.
+  </div>
+</footer>
+
+</body>
+</html>
