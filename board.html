@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>게시판 | 영진전문대학교</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Malgun Gothic", "Noto Sans KR", sans-serif; color: #222; background: #f4f7fb; line-height: 1.6; }
+  header { background: #0b3d91; color: #fff; }
+  .wrap { max-width: 900px; margin: 0 auto; padding: 0 20px; }
+  .top { display: flex; justify-content: space-between; align-items: center; height: 60px; }
+  .top a { color: #fff; text-decoration: none; font-size: 15px; }
+  .logo { font-size: 20px; font-weight: 700; }
+  main { padding: 30px 0 60px; }
+  h2 { color: #0b3d91; margin-bottom: 16px; }
+  .card { background: #fff; border-radius: 10px; padding: 22px 24px; box-shadow: 0 2px 10px rgba(0,0,0,.06); margin-bottom: 18px; }
+  .btn { background: #0b3d91; color: #fff; border: 0; padding: 10px 18px; border-radius: 6px; font-weight: 700; cursor: pointer; font-size: 14px; }
+  .btn:disabled { opacity: .6; cursor: wait; }
+  .btn.light { background: #e8eef8; color: #0b3d91; }
+  input, textarea { width: 100%; padding: 10px 12px; border: 1px solid #ccd3df; border-radius: 6px; font: inherit; font-size: 15px; }
+  textarea { min-height: 110px; resize: vertical; }
+  .field { margin-bottom: 12px; }
+  .meta { color: #888; font-size: 13px; }
+  table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 10px; overflow: hidden; box-shadow: 0 2px 10px rgba(0,0,0,.06); }
+  th, td { padding: 12px 14px; border-bottom: 1px solid #e3e8f0; text-align: left; font-size: 15px; }
+  th { background: #0b3d91; color: #fff; }
+  tr.row { cursor: pointer; }
+  tr.row:hover td { background: #f0f5ff; }
+  .content { white-space: pre-wrap; padding: 16px 0; border-top: 1px solid #e3e8f0; border-bottom: 1px solid #e3e8f0; margin: 12px 0; }
+  .comment { padding: 12px 0; border-bottom: 1px solid #eef1f6; }
+  .comment .who { font-weight: 700; color: #0b3d91; font-size: 14px; }
+  .comment p { white-space: pre-wrap; font-size: 15px; margin-top: 4px; }
+  .msg { font-size: 14px; color: #d33; margin-top: 8px; min-height: 18px; }
+  .hidden { display: none; }
+  .row-btns { display: flex; gap: 8px; margin-bottom: 12px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap top">
+    <div class="logo">영진전문대학교 게시판</div>
+    <a href="index.html">홈으로</a>
+  </div>
+</header>
+
+<main class="wrap">
+  <div id="guest" class="card hidden">
+    <p>게시판은 로그인한 사용자만 이용할 수 있습니다.</p>
+    <p style="margin-top:10px"><a href="index.html" style="color:#2a7de1;font-weight:700">홈에서 로그인하기</a></p>
+  </div>
+
+  <div id="app" class="hidden">
+    <!-- 목록 -->
+    <div id="listView">
+      <div class="row-btns" style="justify-content:space-between;align-items:center">
+        <h2>글 목록</h2>
+        <button class="btn" id="newBtn">글쓰기</button>
+      </div>
+      <table>
+        <thead><tr><th style="width:70px">번호</th><th>제목</th><th style="width:120px">작성자</th><th style="width:110px">작성일</th></tr></thead>
+        <tbody id="postRows"></tbody>
+      </table>
+      <p class="msg" id="listMsg"></p>
+    </div>
+
+    <!-- 글쓰기 -->
+    <div id="writeView" class="hidden card">
+      <h2>글쓰기</h2>
+      <div class="field"><input id="wTitle" maxlength="200" placeholder="제목"></div>
+      <div class="field"><textarea id="wContent" placeholder="내용"></textarea></div>
+      <div class="row-btns">
+        <button class="btn" id="saveBtn">등록</button>
+        <button class="btn light" id="cancelWriteBtn">취소</button>
+      </div>
+      <p class="msg" id="writeMsg"></p>
+    </div>
+
+    <!-- 상세 -->
+    <div id="detailView" class="hidden">
+      <div class="row-btns"><button class="btn light" id="backBtn">← 목록</button></div>
+      <div class="card">
+        <h2 id="dTitle"></h2>
+        <div class="meta" id="dMeta"></div>
+        <div class="content" id="dContent"></div>
+      </div>
+      <div class="card">
+        <h3 style="margin-bottom:8px">댓글</h3>
+        <div id="comments"></div>
+        <div class="field" style="margin-top:14px"><textarea id="cContent" placeholder="댓글을 입력하세요" style="min-height:70px"></textarea></div>
+        <button class="btn" id="commentBtn">댓글 등록</button>
+        <p class="msg" id="commentMsg"></p>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  const SUPABASE_URL = "https://wpvgrwcvsagtwpjthrwo.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_nH55vtWYDAiVV3V0EwwaaQ_AeRvUE-P";
+  const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+  const user = localStorage.getItem("yj_user");
+  const token = localStorage.getItem("yj_token");
+  const $ = (id) => document.getElementById(id);
+  let currentPostId = null;
+
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const fmt = (t) => new Date(t).toLocaleString("ko-KR", { timeZone: "Asia/Seoul" });
+  const errText = (m) => m.includes("auth_failed") ? "로그인 정보가 만료되었습니다. 홈에서 다시 로그인해 주세요."
+    : m.includes("empty_input") ? "제목과 내용을 입력해 주세요." : "요청을 처리하지 못했습니다.";
+
+  function show(view) {
+    ["listView", "writeView", "detailView"].forEach((v) => $(v).classList.toggle("hidden", v !== view));
+  }
+
+  async function loadList() {
+    $("listMsg").textContent = "";
+    const { data, error } = await sb.rpc("list_posts");
+    if (error) { $("listMsg").textContent = errText(error.message); return; }
+    $("postRows").innerHTML = data.length ? data.map((p, i) =>
+      `<tr class="row" data-id="${p.id}"><td>${data.length - i}</td><td>${esc(p.title)}</td><td>${esc(p.author)}</td><td>${fmt(p.created_at).slice(0, 11)}</td></tr>`
+    ).join("") : `<tr><td colspan="4" style="text-align:center;color:#888">아직 글이 없습니다.</td></tr>`;
+  }
+
+  async function openPost(id) {
+    currentPostId = id;
+    const { data } = await sb.rpc("get_post", { p_id: id });
+    const p = data && data[0];
+    if (!p) return;
+    $("dTitle").textContent = p.title;
+    $("dMeta").textContent = `${p.author} · ${fmt(p.created_at)}`;
+    $("dContent").textContent = p.content;
+    $("cContent").value = "";
+    $("commentMsg").textContent = "";
+    await loadComments();
+    show("detailView");
+  }
+
+  async function loadComments() {
+    const { data, error } = await sb.rpc("list_comments", { p_post_id: currentPostId });
+    if (error) { $("comments").textContent = errText(error.message); return; }
+    $("comments").innerHTML = data.length ? data.map((c) =>
+      `<div class="comment"><div class="who">${esc(c.author)} <span class="meta">${fmt(c.created_at)}</span></div><p>${esc(c.content)}</p></div>`
+    ).join("") : `<p class="meta">첫 댓글을 남겨 보세요.</p>`;
+  }
+
+  $("postRows").addEventListener("click", (e) => {
+    const tr = e.target.closest("tr.row");
+    if (tr) openPost(Number(tr.dataset.id));
+  });
+  $("backBtn").addEventListener("click", () => { loadList(); show("listView"); });
+  $("newBtn").addEventListener("click", () => {
+    $("wTitle").value = ""; $("wContent").value = ""; $("writeMsg").textContent = "";
+    show("writeView");
+  });
+  $("cancelWriteBtn").addEventListener("click", () => { loadList(); show("listView"); });
+
+  $("saveBtn").addEventListener("click", async () => {
+    const title = $("wTitle").value.trim();
+    const content = $("wContent").value.trim();
+    if (!title || !content) { $("writeMsg").textContent = "제목과 내용을 입력해 주세요."; return; }
+    $("saveBtn").disabled = true;
+    const { error } = await sb.rpc("create_post", { p_token: token, p_title: title, p_content: content });
+    $("saveBtn").disabled = false;
+    if (error) { $("writeMsg").textContent = errText(error.message); return; }
+    await loadList();
+    show("listView");
+  });
+
+  $("commentBtn").addEventListener("click", async () => {
+    const content = $("cContent").value.trim();
+    if (!content) { $("commentMsg").textContent = "댓글 내용을 입력해 주세요."; return; }
+    $("commentBtn").disabled = true;
+    const { error } = await sb.rpc("create_comment", { p_token: token, p_post_id: currentPostId, p_content: content });
+    $("commentBtn").disabled = false;
+    if (error) { $("commentMsg").textContent = errText(error.message); return; }
+    $("cContent").value = "";
+    $("commentMsg").textContent = "";
+    await loadComments();
+  });
+
+  if (!user || !token) {
+    $("guest").classList.remove("hidden");
+  } else {
+    $("app").classList.remove("hidden");
+    loadList();
+  }
+</script>
+</body>
+</html>
