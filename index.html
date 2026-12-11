@@ -68,6 +68,7 @@
         <a href="#admission">입학안내</a>
         <a href="#notice">공지사항</a>
         <a href="#contact">찾아오시는 길</a>
+        <a href="board.html">게시판</a>
       </nav>
       <button class="auth-btn" id="loginOpenBtn">로그인</button>
       <div class="user-box" id="userBox">
@@ -187,6 +188,7 @@
   const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
   const SESSION_KEY = "yj_user";
+  const TOKEN_KEY = "yj_token";
   const $ = (id) => document.getElementById(id);
   let mode = "login"; // "login" | "signup"
 
@@ -233,11 +235,12 @@
     msg.textContent = "처리 중...";
 
     if (mode === "login") {
-      const { data, error } = await sb.rpc("login_account", { p_username: username, p_password: password });
+      const { data: token, error } = await sb.rpc("sign_in", { p_username: username, p_password: password });
       $("authSubmit").disabled = false;
       if (error) { msg.textContent = translateError(error.message); return; }
-      if (data === true) {
+      if (token) {
         localStorage.setItem(SESSION_KEY, username);
+        localStorage.setItem(TOKEN_KEY, token);
         closeModal();
         renderUser();
       } else {
@@ -252,7 +255,13 @@
     }
   });
 
-  $("logoutBtn").addEventListener("click", () => { localStorage.removeItem(SESSION_KEY); renderUser(); });
+  $("logoutBtn").addEventListener("click", async () => {
+    const token = localStorage.getItem(TOKEN_KEY);
+    if (token) await sb.rpc("sign_out", { p_token: token });
+    localStorage.removeItem(SESSION_KEY);
+    localStorage.removeItem(TOKEN_KEY);
+    renderUser();
+  });
 
   $("consultBtn").addEventListener("click", (e) => {
     if (!currentUser()) { e.preventDefault(); openModal("login"); }
